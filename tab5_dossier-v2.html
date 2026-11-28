@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FieldVolt Dynamics — Досьє переговорів: embedded world 2027, Follow-ups, Proposal & Architecture Description</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0B1120;
+      --surface-dark: #131C31;
+      --surface-light: #F8FAFC;
+      --white: #FFFFFF;
+      --volt: #F59E0B;
+      --volt-dark: #D97706;
+      --volt-tint: #FEF3C7;
+      --ink: #0F172A;
+      --ink-soft: #475569;
+      --line: #CBD5E1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #E2E8F0;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-dark);
+      color: #F8FAFC;
+      border-bottom: 3px solid var(--volt);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+    .brand-badge {
+      background: var(--volt);
+      color: var(--bg-dark);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.08);
+      color: #E2E8F0;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.16); }
+    .tab-btn.active {
+      background: var(--volt);
+      color: var(--bg-dark);
+      border-color: var(--volt);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+
+    .doc-panel {
+      display: none;
+      background: var(--white);
+      border: 2px solid var(--bg-dark);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(11, 17, 32, 0.12);
+    }
+    .doc-panel.active { display: block; }
+
+    .doc-header {
+      background: var(--bg-dark);
+      color: #F8FAFC;
+      padding: 26px 34px;
+      border-bottom: 4px solid var(--volt);
+    }
+    .doc-kicker {
+      color: var(--volt);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .doc-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .doc-meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.8rem;
+      color: #CBD5E1;
+    }
+
+    .doc-body {
+      padding: 32px 34px;
+    }
+
+    h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin: 26px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--line);
+      color: var(--bg-dark);
+    }
+    h2:first-child { margin-top: 0; }
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      color: var(--ink);
+    }
+    p { margin-bottom: 12px; font-size: 0.93rem; color: var(--ink); }
+    ul, ol { margin: 0 0 16px 20px; font-size: 0.92rem; }
+    li { margin-bottom: 6px; }
+
+    .callout {
+      background: var(--volt-tint);
+      border-left: 4px solid var(--volt-dark);
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    .email-card {
+      border: 1.5px solid var(--line);
+      border-top: 4px solid var(--bg-dark);
+      border-radius: 8px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      background: var(--surface-light);
+    }
+    .email-card.volt-top { border-top-color: var(--volt); }
+    .email-headers {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+    }
+    .email-headers div { margin-bottom: 4px; }
+    .email-headers strong { color: var(--ink); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-dark);
+      color: #F8FAFC;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+
+    .arch-layer {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--bg-dark);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+    }
+    .arch-layer.volt { border-left-color: var(--volt); }
+    .arch-tag {
+      display: inline-block;
+      background: var(--bg-dark);
+      color: var(--volt);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px solid var(--bg-dark);
+    }
+    .sig-box {
+      background: var(--surface-light);
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge mono">FV</span>
+    <span>FIELDVOLT DYNAMICS · ДОСЬЄ УГОДИ (ВКЛАДКА 5)</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tab-conf', this)">1. Конференція та Тревел</button>
+    <button class="tab-btn" onclick="showTab('tab-mom', this)">2. Протокол зустрічі (MoM)</button>
+    <button class="tab-btn" onclick="showTab('tab-followups', this)">3. Follow-up листи (1 і 2)</button>
+    <button class="tab-btn" onclick="showTab('tab-proposal', this)">4. Proposal &amp; Architecture</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: CONFERENCE & TRAVEL -->
+  <section id="tab-conf" class="doc-panel active">
+    <div class="doc-header">
+      <div class="doc-kicker mono">EMBEDDED WORLD 2027 // КОНФЕРЕНЦІЯ ТА ЛОГІСТИКА ВИЇЗДУ</div>
+      <h1>Підтвердження участі у виставці та тревел-план делегації</h1>
+      <div class="doc-meta mono">
+        <span>Подія: embedded world 2027 (NürnbergMesse)</span>
+        <span>Дати: 16–18 березня 2027</span>
+        <span>Стенд: Hall 3, Stand 3-418</span>
+      </div>
+    </div>
+    <div class="doc-body">
+      <h2>1. Підтвердження бронювання та оплати стенду</h2>
+      <div class="email-card volt-top">
+        <div class="email-headers mono">
+          <div><strong>Від:</strong> Exhibitor Service Team &lt;exhibitors@embedded-world.de&gt; (NürnbergMesse GmbH)</div>
+          <div><strong>Кому:</strong> Márta Varga &lt;m.varga@fieldvolt.io&gt;; Кирило Глубокий &lt;k.hlubokyi@fieldvolt.io&gt;</div>
+          <div><strong>Тема:</strong> [CONFIRMED] Stand Allocation &amp; Invoice Paid — embedded world 2027 (Stand 3-418)</div>
+          <div><strong>Статус оплати:</strong> ОПЛАЧЕНО (Рахунок № EW27-88412 · Сума: €6 450,00 · Платник: FieldVolt Dynamics EU Hub, Miskolc)</div>
+        </div>
+        <p>Шановна командо <strong>FieldVolt Dynamics</strong>,</p>
+        <p>Підтверджуємо зарахування оплати та закріплення за вашою компанією виставкової площі на <strong>embedded world Exhibition &amp; Conference 2027</strong> (16–18 березня 2027 року, виставковий центр Messezentrum Nürnberg, Німеччина):</p>
+        <ul>
+          <li><strong>Павільйон та стенд:</strong> Hall 3 (Embedded Systems &amp; Power Electronics), Stand <strong>3-418</strong> (12 м², кутова конфігурація).</li>
+          <li><strong>Технічне підключення:</strong> виділена лінія живлення 3.5 кВт / 230V для демонстрації роботи інверторів та зарядних станцій під навантаженням.</li>
+          <li><strong>Акредитовані учасники (3 бейджі):</strong> Кирило Глубокий (Founder &amp; Product Owner), Роман Мартиненко (Chief Engineer), Márta Varga (Director of Partnerships &amp; Supply Chain).</li>
+        </ul>
+      </div>
+
+      <h2>2. Комунікація з операційним та тревел-відділом</h2>
+      <div class="email-card">
+        <div class="email-headers mono">
+          <div><strong>Від:</strong> Наталія Сидоренко (COO &amp; Operations) &lt;n.sydorenko@fieldvolt.io&gt;</div>
+          <div><strong>Кому:</strong> Кирило Глубокий; Роман Мартиненко; Márta Varga</div>
+          <div><strong>Тема:</strong> Тревел-пакет делегації та логістика зразків: Мішкольц → Нюрнберг (14–19.03.2027)</div>
+        </div>
+        <p>Колеги, тревел-підготовка до виїзду на <strong>embedded world 2027</strong> повністю закрита:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Напрям</th>
+              <th>Деталі маршруту та бронювання</th>
+              <th>Відповідальний / Статус</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Переліт делегації</strong></td>
+              <td>14.03.2027: Будапешт (BUD) → Нюрнберг (NUE), рейс LH-1683.<br>19.03.2027: Нюрнберг (NUE) → Будапешт (BUD), рейс LH-1688.</td>
+              <td>3 квитки виписано (Кирило, Роман, Márta)</td>
+            </tr>
+            <tr>
+              <td><strong>Проживання</strong></td>
+              <td>Novotel Nürnberg Messezentrum (7 хв пішки до Hall 3), заїзд 14.03, виїзд 19.03 (5 ночей, 3 номери).</td>
+              <td>Бронь № NV-77419 підтверджена</td>
+            </tr>
+            <tr>
+              <td><strong>Доставка обладнання</strong></td>
+              <td>Мікроавтобус компанії з європейського хабу в Мішкольці (Угорщина): 2× <em>Core-1500M</em>, 2× <em>Trail-700X</em>, 1× <em>Titan-3000</em>, стенд-постер та візитки. Без митного оформлення (внутрішній рейс ЄС).</td>
+              <td>Виїзд авто 14.03 о 06:00, прибуття на монтаж 15.03 о 09:00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MINUTES OF MEETING -->
+  <section id="tab-mom" class="doc-panel">
+    <div class="doc-header">
+      <div class="doc-kicker mono">MINUTES OF MEETING // ПРОТОКОЛ ЗУСТРІЧІ НА СТЕНДІ</div>
+      <h1>Зустріч із технічним директором AlpineRescue Tech GmbH</h1>
+      <div class="doc-meta mono">
+        <span>Дата: 17 березня 2027, 14:30 CET</span>
+        <span>Місце: NürnbergMesse, Hall 3, Stand 3-418</span>
+        <span>Статус: Кваліфікований B2B-лід</span>
+      </div>
+    </div>
+    <div class="doc-body">
+      <h2>Учасники переговорів</h2>
+      <ul>
+        <li><strong>З боку клієнта (AlpineRescue Tech GmbH, Мюнхен / Інсбрук):</strong> Lukas Weber — Chief Technology Officer (CTO), відповідальний за автономне живлення гірських метеостанцій, ретрансляторів зв'язку та рятувальних пунктів в Альпах.</li>
+        <li><strong>З боку FieldVolt Dynamics:</strong> Кирило Глубокий (Founder &amp; Product Owner), Роман Мартиненко (Chief Engineer), Márta Varga (Partnerships &amp; Supply Chain).</li>
+      </ul>
+
+      <h2>Виявлені проблеми (Pain Points клієнта)</h2>
+      <div class="callout">
+        <strong>Ключова проблема замовника:</strong> Комерційні станції класу 1.5 кВт·год, які AlpineRescue Tech закуповувала раніше, виходять із ладу протягом першого зимового сезону на висоті 2400–3100 м.
+      </div>
+      <ol>
+        <li><strong>Відмова заряджання на морозі:</strong> при температурі нижче 0°C вбудовані BMS конкурентів повністю блокують приймання струму від сонячних панелей та генераторів.</li>
+        <li><strong>Вихід із ладу від дизель-генераторів:</strong> під час планового підзаряджання рятувальними бригадами переносні генератори дають сплески напруги до 265V та дрейф частоти, що спалює вхідні інвертори.</li>
+        <li><strong>Відсутність промислової телеметрії:</strong> оператори в диспетчерському центрі не бачать реальний стан здоров'я комірок (SOH) і температуру батареї по шині CAN.</li>
+      </ol>
+
+      <h2>Підсумки дискусії та домовленості на стенді</h2>
+      <ul>
+        <li>Головний інженер <strong>Роман Мартиненко</strong> продемонстрував на стенді відкритий інженерний макет <em>FieldVolt Core-1500M</em>: роботу силіконових нагрівальних пластин 24V під керуванням STM32 Smart BMS, вхідний каскад із гальванічною розв'язкою та герметичні роз'єми M12 / Anderson.</li>
+        <li><strong>Lukas Weber</strong> підтвердив зацікавленість у закупівлі пілотної промислової партії з <strong>50 одиниць</strong> кастомізованої версії <em>Core-1500M-AR</em> (із виведеним портом CAN-телеметрії на роз'єм M12) за умови успішного двотижневого тесту в Альпах.</li>
+        <li><strong>Наступний крок:</strong> надіслати протоколи випробувань до 18 березня та узгодити відвантаження 1 тестового зразка з угорського хабу в Мішкольці.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 3: FOLLOW-UPS -->
+  <section id="tab-followups" class="doc-panel">
+    <div class="doc-header">
+      <div class="doc-kicker mono">POST-EXPO // FOLLOW-UP КОМУНІКАЦІЯ ТА КОНВЕРТАЦІЯ</div>
+      <h1>Ланцюжок листів після виставки: Follow-up №1 → Follow-up №2 → Запит на Proposal</h1>
+      <div class="doc-meta mono">
+        <span>Клієнт: AlpineRescue Tech GmbH</span>
+        <span>Контакт: Lukas Weber (CTO)</span>
+        <span>Результат: Конвертація в контракт на 50 од.</span>
+      </div>
+    </div>
+    <div class="doc-body">
+      <h2>Перший Follow-up (через 24 години після зустрічі)</h2>
+      <div class="email-card volt-top">
+        <div class="email-headers mono">
+          <div><strong>Від:</strong> Кирило Глубокий &lt;k.hlubokyi@fieldvolt.io&gt;</div>
+          <div><strong>Кому:</strong> Lukas Weber &lt;l.weber@alpinerescue-tech.de&gt;</div>
+          <div><strong>Копія:</strong> Роман Мартиненко &lt;r.martynenko@fieldvolt.io&gt;; Márta Varga &lt;m.varga@fieldvolt.io&gt;</div>
+          <div><strong>Дата:</strong> 18 березня 2027, 11:15 CET</div>
+          <div><strong>Тема:</strong> FieldVolt Dynamics × AlpineRescue Tech — підсумки зустрічі на embedded world (Stand 3-418)</div>
+        </div>
+        <p>Вітаю, Лукасе!</p>
+        <p>Дякую за предметну інженерну дискусію вчора на нашому стенді 3-418. Як і домовлялися, фіксую три ключові вимоги для вашої гірської інфраструктури та надсилаю технічні матеріали:</p>
+        <ul>
+          <li><strong>Холодний старт і заряд при -30°C:</strong> у вкладенні — протокол випробувань термокамери (прогрів 16S LiFePO4 з -30°C до +5°C за 22 хвилини з автоматичним запуском заряду).</li>
+          <li><strong>Захист від польових генераторів:</strong> схема вхідного каскаду PFC із TVS-обмежувачами, розрахована на коливання напруги ±20% та частоти 45–65 Гц.</li>
+          <li><strong>CAN-телеметрія на роз'ємі M12:</strong> головний інженер Роман Мартиненко підготував специфікацію регістрів CAN 2.0B (SoC, SOH, напруга кожної комірки, 8 температурних зон) для інтеграції з вашими контролерами метеостанцій.</li>
+        </ul>
+        <p>Будемо раді провести короткий 20-хвилинний технічний дзвінок у понеділок, 22 березня, о 15:00 CET, щоб узгодити параметри тестового зразка. Чи зручний вам цей час?</p>
+        <p>З повагою,<br><strong>Кирило Глубокий</strong>, Founder &amp; Product Owner, FieldVolt Dynamics</p>
+      </div>
+
+      <h2>Другий Follow-up (через 4 дні — пропозиція польового тесту зі складу в ЄС)</h2>
+      <div class="email-card">
+        <div class="email-headers mono">
+          <div><strong>Від:</strong> Márta Varga &lt;m.varga@fieldvolt.io&gt;</div>
+          <div><strong>Кому:</strong> Lukas Weber &lt;l.weber@alpinerescue-tech.de&gt;</div>
+          <div><strong>Дата:</strong> 22 березня 2027, 10:40 CET</div>
+          <div><strong>Тема:</strong> Re: FieldVolt Dynamics × AlpineRescue Tech — відвантаження тестового зразка з хабу в Мішкольці</div>
+        </div>
+        <p>Доброго дня, Лукасе!</p>
+        <p>Ми зарезервували для <strong>AlpineRescue Tech</strong> один інженерний зразок <em>FieldVolt Core-1500M</em> з активованим інтерфейсом CAN-телеметрії M12 на нашому європейському складі в Мішкольці (Угорщина).</p>
+        <p>Ми готові відправити його кур'єрською доставкою DHL Freight у Мюнхен вже завтра вранці на <strong>14-денний безоплатний польовий тест</strong> на вашій високогірній станції. Одразу після тесту ми підготуємо фінальну комерційну пропозицію та архітектурний опис під партію з 50 одиниць.</p>
+        <p>Підтвердьте, будь ласка, адресу приймання у Мюнхені.</p>
+        <p>З найкращими побажаннями,<br><strong>Márta Varga</strong>, Director of Partnerships &amp; Supply Chain, FieldVolt Dynamics</p>
+      </div>
+
+      <h2>Відповідь клієнта — Конвертація в замовлення (після тесту)</h2>
+      <div class="email-card volt-top">
+        <div class="email-headers mono">
+          <div><strong>Від:</strong> Lukas Weber &lt;l.weber@alpinerescue-tech.de&gt;</div>
+          <div><strong>Кому:</strong> Кирило Глубокий; Márta Varga; Роман Мартиненко</div>
+          <div><strong>Дата:</strong> 06 квітня 2027, 16:20 CET</div>
+          <div><strong>Тема:</strong> Re: Польовий тест завершено успішно — запит на Commercial Proposal (50 од.)</div>
+        </div>
+        <p>Колеги, доброго дня!</p>
+        <p>Тестовий зразок <em>Core-1500M</em> відпрацював 14 діб на станції Zugspitze-Ost при нічній температурі -22°C та живленні від дизель-генератора. Усі дані по шині CAN коректно передаються в нашу систему моніторингу, холодний заряд запускається без збоїв.</p>
+        <p>Просимо надіслати офіційний <strong>Commercial Proposal</strong> та <strong>Architecture Description</strong> на першу серійну партію з <strong>50 станцій Core-1500M-AR</strong> для погодження бюджету із закупівельним комітетом.</p>
+        <p>З повагою,<br><strong>Lukas Weber</strong>, CTO, AlpineRescue Tech GmbH</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: COMMERCIAL PROPOSAL & ARCHITECTURE DESCRIPTION -->
+  <section id="tab-proposal" class="doc-panel">
+    <div class="doc-header">
+      <div class="doc-kicker mono">ОФІЦІЙНИЙ ДОКУМЕНТ // COMMERCIAL PROPOSAL &amp; ARCHITECTURE DESCRIPTION</div>
+      <h1>Комерційна пропозиція та опис архітектури системи FieldVolt Core-1500M-AR</h1>
+      <div class="doc-meta mono">
+        <span>Документ №: FV-CP-AD-2027-04</span>
+        <span>Замовник: AlpineRescue Tech GmbH (Німеччина)</span>
+        <span>Обсяг партії: 50 од. · Сума: €78 500 (DDP Мюнхен)</span>
+      </div>
+    </div>
+    <div class="doc-body">
+      <h2>Частина I. Комерційна пропозиція (Commercial Proposal)</h2>
+      <p><strong>Виконавець:</strong> FieldVolt Dynamics (R&amp;D: Київ, Україна · EU Hub: Мішкольц, Угорщина)<br>
+      <strong>Замовник:</strong> AlpineRescue Tech GmbH (Мюнхен, Німеччина)</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Позиція специфікації</th>
+            <th>Кількість</th>
+            <th>Ціна за од. (EUR)</th>
+            <th>Сума (EUR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Зарядна станція FieldVolt Core-1500M-AR (OEM-версія)</strong><br>1536 Вт·год LiFePO4, інвертор 1800 Вт, корпус IP67 (-30°C..+65°C), ізольований вхід PFC, порт CAN-телеметрії M12</td>
+            <td>50 од.</td>
+            <td>€1 490,00</td>
+            <td><strong>€74 500,00</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Комплект ЗІП для польової заміни (модульний резерв)</strong><br>2× змінні плати інвертора, 2× модулі Smart BMS, набір герметичних кришок і ущільнювачів O-ring</td>
+            <td>1 компл.</td>
+            <td>€2 400,00</td>
+            <td><strong>€2 400,00</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Логістика DDP Мюнхен та пакет сертифікації ЄС (CE / EMC / RoHS)</strong><br>Митне очищення та доставка зі складу EU Hub (Мішкольц, Угорщина)</td>
+            <td>1 партія</td>
+            <td>€1 600,00</td>
+            <td><strong>€1 600,00</strong></td>
+          </tr>
+          <tr>
+            <td colspan="3" style="text-align:right; background:#FEF3C7;"><strong>РАЗОМ ВАРТІСТЬ КОНТРАКТУ (DDP МЮНХЕН):</strong></td>
+            <td style="background:#FEF3C7;"><strong>€78 500,00</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Комерційні умови та графік виконання (12 тижнів)</h3>
+      <ul>
+        <li><strong>Графік платежів:</strong> 40% авансовий платіж (€31 400) при підписанні контракту; 40% (€31 400) після заводських приймальних випробувань (FAT); 20% (€15 700) після доставки на склад замовника в Мюнхені.</li>
+        <li><strong>Термін постачання:</strong> 12 тижнів від дати отримання авансу (1 тиждень — фіналізація ТЗ; 3 тижні — R&amp;D/CAD; 4 тижні — збирання та тести IP67/EMC; 4 тижні — випуск серійної партії та логістика через Мішкольц).</li>
+        <li><strong>Гарантія та сервіс:</strong> 36 місяців повної гарантії; заміна будь-якого силового або батарейного модуля у польових умовах за 15 хвилин.</li>
+      </ul>
+
+      <h2>Частина II. Опис архітектури системи (Architecture Description — AD-FV-1500AR)</h2>
+      <p>Архітектура модифікації <strong>Core-1500M-AR</strong> побудована за модульним 5-рівневим принципом, що забезпечує відмовостійкість у високогірних умовах Альп та повну сумісність із телеметрією замовника:</p>
+
+      <div class="arch-layer">
+        <div class="arch-tag mono">РІВЕНЬ L0 // МЕХАНІКА, ГЕРМЕТИЗАЦІЯ IP67 ТА ТЕПЛОВИЙ КОНТУР</div>
+        <p style="margin-bottom:0;">Фрезерований корпус із анодованого алюмінію товщиною 3.5 мм із силіконовими ущільнювачами (O-ring) та демпферними бамперами (стійкість до ударів і вібрацій за <strong>MIL-STD-810H</strong>). Пасивно-активне відведення тепла від силових транзисторів на зовнішні ребра корпусу виключає потрапляння снігу, вологи та пилу всередину. Усі інтерфейси виведені на герметичні панельні конектори <strong>M12, XT60, Anderson та IP67 AC</strong>.</p>
+      </div>
+
+      <div class="arch-layer volt">
+        <div class="arch-tag mono">РІВЕНЬ L1 // АКУМУЛЯТОРНЕ ЯДРО 16S LiFePO4 ТА СИСТЕМА ПІДІГРІВУ</div>
+        <p style="margin-bottom:0;">Батарейний модуль номінальною напругою 51.2V (16S1P) та ємністю <strong>1536 Вт·год</strong> на базі призматичних комірок LiFePO4 класу Grade-A (ресурс 3500+ циклів до 80% SOH). Між комірками інтегровані силіконові нагрівальні пластини 24V (120 Вт) та 8 прецизійних термодатчиків NTC для прогріву батареї з <strong>-30°C до +5°C</strong> за 22 хвилини.</p>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-tag mono">РІВЕНЬ L2 // СИЛОВЕ ПЕРЕТВОРЕННЯ, ЗАХИСТ ВІД ГЕНЕРАТОРІВ ТА MPPT</div>
+        <p style="margin-bottom:0;"><strong>1) Вхідний тракт AC/Generator:</strong> гальванічно розв'язаний випрямляч із коректором коефіцієнта потужності (PFC) та каскадом TVS-обмежувачів, що витримує стрибки напруги ±20% та дрейф частоти 45–65 Гц польових дизель-генераторів (заряд 0–80% за 55 хв).<br>
+        <strong>2) Вихідний інвертор:</strong> двонаправлений інвертор чистої синусоїди 230V / 50Hz потужністю 1800 Вт (пік 3000 Вт, ККД ≥ 94%, THD &lt; 2%) з функцією UPS (&lt; 10 мс).<br>
+        <strong>3) Сонячний зарядний контролер:</strong> вбудований MPPT 400 Вт (діапазон 12–60V, ККД ≥ 97%).</p>
+      </div>
+
+      <div class="arch-layer volt">
+        <div class="arch-tag mono">РІВЕНЬ L3 // ВБУДОВАНЕ ПЗ SMART BMS (STM32)</div>
+        <p style="margin-bottom:0;">Мікроконтролер сімейства <strong>STM32</strong> під керуванням FreeRTOS виконує: активне балансування комірок (струм до 2 А), апаратний захист від короткого замикання за <strong>&lt; 50 мкс</strong>, ПІД-регулювання нагрівальних пластин при температурі нижче 0°C (дозвіл на заряд комірок відкривається лише при досягненні +2°C) та ведення енергонезалежного журналу подій («чорної скриньки» на 10 000 записів).</p>
+      </div>
+
+      <div class="arch-layer">
+        <div class="arch-tag mono">РІВЕНЬ L4 // ІНТЕРФЕЙС ОПЕРАТОРА OLED ТА ПРОМИСЛОВА ТЕЛЕМЕТРІЯ CAN 2.0B</div>
+        <p style="margin-bottom:0;">Морозостійкий контрастний OLED-дисплей відображає рівень заряду (SoC з похибкою ≤ 3%), стан батареї (SOH), вхідну/вихідну потужність та прогнозований час роботи. Спеціально для <em>AlpineRescue Tech</em> на герметичний 5-піновий роз'єм <strong>M12</strong> виведено ізольовану шину <strong>CAN 2.0B (250 кбіт/с)</strong> для передачі телеметрії в диспетчерський центр.</p>
+      </div>
+
+      <div class="sig-grid">
+        <div class="sig-box">
+          <strong>Від імені FieldVolt Dynamics:</strong><br>
+          Кирило Глубокий — Founder &amp; Product Owner<br>
+          Роман Мартиненко — Chief Engineer<br>
+          <span class="mono" style="font-size:0.78rem; color:#475569;">Дата: 08 квітня 2027 · Київ / Мішкольц</span>
+        </div>
+        <div class="sig-box">
+          <strong>Погоджено замовником (AlpineRescue Tech GmbH):</strong><br>
+          Lukas Weber — Chief Technology Officer (CTO)<br>
+          <span class="mono" style="font-size:0.78rem; color:#475569;">Статус: Передано в Jira для запуску Спринту 1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.doc-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
