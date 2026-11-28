@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FieldVolt Dynamics — Автономні польові енергосистеми та зарядні станції</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0B1120;
+      --surface-dark: #131C31;
+      --surface-light: #F8FAFC;
+      --volt: #F59E0B;
+      --volt-hover: #D97706;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-subtle: #E2E8F0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--surface-light);
+      color: var(--text-main);
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .navbar-custom {
+      background-color: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .brand-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--volt), #EA580C);
+      border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #0B1120;
+    }
+
+    .hero-section {
+      background: radial-gradient(circle at 85% 20%, #1E293B 0%, var(--bg-dark) 65%);
+      color: #F8FAFC;
+      padding: 84px 0 72px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FBBF24;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .btn-volt {
+      background-color: var(--volt);
+      color: #0B1120;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-volt:hover {
+      background-color: var(--volt-hover);
+      color: #0B1120;
+      transform: translateY(-1px);
+    }
+    .hero-metrics {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .bento-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      height: 100%;
+    }
+    .bento-card.dark {
+      background: var(--surface-dark);
+      color: #F8FAFC;
+      border-color: #1E293B;
+    }
+    .bento-card.accent-border {
+      border-left: 5px solid var(--volt);
+    }
+
+    .product-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      height: 100%;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    }
+    .spec-badge {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .leader-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 22px;
+      height: 100%;
+      position: relative;
+    }
+    .leader-role {
+      color: var(--volt-hover);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .avatar-initials {
+      width: 46px; height: 46px;
+      border-radius: 10px;
+      background: var(--bg-dark);
+      color: var(--volt);
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .spec-panel {
+      background: #0F172A;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--volt);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+      <span class="brand-mark mono">FV</span>
+      <span>FIELDVOLT <span style="color:var(--volt);">DYNAMICS</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto gap-lg-4 small fw-semibold">
+        <li class="nav-item"><a class="nav-link" href="#company">Про компанію</a></li>
+        <li class="nav-item"><a class="nav-link" href="#stations">Зарядні станції</a></li>
+        <li class="nav-item"><a class="nav-link" href="#engineering">Інженерія</a></li>
+        <li class="nav-item"><a class="nav-link" href="#leadership">Керівництво</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION (NO PHOTOS — TECHNICAL ARCHITECTURE TELEMETRY PANEL) -->
+<header class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-pill mono mb-3">
+          <span>●</span> UKRAINIAN DEFENSE &amp; EXPEDITION POWER SYSTEMS
+        </div>
+        <h1 class="display-4 fw-extrabold mb-3" style="line-height:1.12;">
+          Енергетична автономність там, де <span style="color:var(--volt);">немає мережі</span>
+        </h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Проєктуємо та серійно виготовляємо ударостійкі зарядні станції класу <strong>IP67</strong> для військових підрозділів, рятувальних служб, гірських та пустельних експедицій.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          <a href="#stations" class="btn btn-volt px-4 py-3">Обрати конфігурацію</a>
+          <a href="#company" class="btn btn-outline-light px-4 py-3" style="border-radius:8px;">Про виробництво</a>
+        </div>
+
+        <div class="hero-metrics row g-3 text-center text-sm-start">
+          <div class="col-4">
+            <div class="h4 fw-bold mb-0" style="color:var(--volt);">50+</div>
+            <div class="small text-light opacity-75">інженерів та фахівців</div>
+          </div>
+          <div class="col-4 border-start border-secondary">
+            <div class="h4 fw-bold mb-0" style="color:var(--volt);">-30°C..+65°C</div>
+            <div class="small text-light opacity-75">робочий діапазон</div>
+          </div>
+          <div class="col-4 border-start border-secondary">
+            <div class="h4 fw-bold mb-0" style="color:var(--volt);">3 хаби</div>
+            <div class="small text-light opacity-75">UA · EU (HU) · Africa (NA)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="spec-panel">
+          <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-3 mb-3">
+            <div>
+              <div class="mono small" style="color:var(--volt);">FLAGSHIP TACTICAL PLATFORM</div>
+              <h4 class="fw-bold mb-0">FieldVolt Core-1500M</h4>
+            </div>
+            <span class="badge bg-warning text-dark mono px-3 py-2">IP67 · MIL-STD-810H</span>
+          </div>
+
+          <div class="spec-row mono">
+            <span class="text-light opacity-75">Акумуляторне ядро</span>
+            <strong style="color:var(--volt);">1536 Вт·год · LiFePO4 (3500+ циклів)</strong>
+          </div>
+          <div class="spec-row mono">
+            <span class="text-light opacity-75">Вихідна потужність</span>
+            <strong>1800 Вт номінал / 3000 Вт пік</strong>
+          </div>
+          <div class="spec-row mono">
+            <span class="text-light opacity-75">Холодний старт</span>
+            <strong style="color:var(--volt);">-30°C (активний підігрів BMS)</strong>
+          </div>
+          <div class="spec-row mono">
+            <span class="text-light opacity-75">Швидка зарядка</span>
+            <strong>0–80% за 55 хв (PFC + TVS ±20%)</strong>
+          </div>
+          <div class="spec-row mono mb-0">
+            <span class="text-light opacity-75">Герметичні порти</span>
+            <strong>M12 · XT60 · Anderson · AC IP67</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- COMPANY OVERVIEW & GLOBAL HUBS -->
+<section id="company" class="py-5 my-4">
+  <div class="container">
+    <div class="row mb-4 align-items-end">
+      <div class="col-lg-8">
+        <span class="mono small fw-bold text-uppercase" style="color:var(--volt-hover);">01 // Про компанію та міжнародну присутність</span>
+        <h2 class="fw-bold mt-1 mb-0">Виробнича екосистема з командою понад 50 спеціалістів</h2>
+      </div>
+      <div class="col-lg-4 text-lg-end text-muted small mt-2 mt-lg-0">
+        Київ (UA) · Мішкольц (HU) · Віндгук (NA)
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="bento-card accent-border d-flex flex-column justify-content-between">
+          <div>
+            <h4 class="fw-bold mb-3">Від розробки BMS-електроніки до серійного збирання</h4>
+            <p class="text-muted">
+              <strong>FieldVolt Dynamics</strong> — інженерно-виробнича компанія, що налічує <strong>більш ніж 50 співробітників</strong>: схемотехніків, програмістів вбудованих систем, інженерів-конструкторів, спеціалістів із тестування та монтажників силових батарейних модулів.
+            </p>
+            <p class="text-muted mb-4">
+              Ми створюємо зарядні станції, які витримують вібрації транспорту, роботу поруч із потужними дизель-генераторами, екстремальні морози до -30°C, спеку до +65°C та пустельний пил.
+            </p>
+          </div>
+          <div class="row g-3 pt-3 border-top">
+            <div class="col-sm-4">
+              <div class="small text-muted">R&amp;D та виробництво</div>
+              <div class="fw-bold">Київ, Україна</div>
+              <div class="small text-muted">Головний інженерний центр</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="small text-muted">Європейський хаб</div>
+              <div class="fw-bold">Мішкольц, Угорщина</div>
+              <div class="small text-muted">Логістика та сертифікація ЄС</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="small text-muted">Африканський хаб</div>
+              <div class="fw-bold">Віндгук, Намібія</div>
+              <div class="small text-muted">Експедиції, шахти, сонячні системи</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bento-card dark d-flex flex-column justify-content-between">
+          <div>
+            <span class="badge bg-warning text-dark mono mb-3">КЛІМАТИЧНА СТІЙКІСТЬ</span>
+            <h4 class="fw-bold mb-3">Від зимових умов Європи до пустелі Наміб</h4>
+            <p class="small text-light opacity-75 mb-4">
+              Усі станції серійно оснащуються системою термоменеджменту LiFePO4-комірок та герметизацією корпусу за стандартом IEC 60529 IP67.
+            </p>
+          </div>
+          <div class="border-top border-secondary pt-3 mono small">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-light opacity-75">Холодний старт:</span>
+              <span style="color:var(--volt);">-30°C (активний підігрів)</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-light opacity-75">Спека та пил:</span>
+              <span style="color:var(--volt);">+65°C / захист IP67</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-light opacity-75">Ресурс батареї:</span>
+              <span style="color:var(--volt);">3500+ циклів (80% SOH)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT LINEUP -->
+<section id="stations" class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="mono small fw-bold text-uppercase" style="color:var(--volt-hover);">02 // Лінійка продукції</span>
+      <h2 class="fw-bold mt-1">Зарядні станції для військових, рятувальників та туристів</h2>
+      <p class="text-muted">Алюмінієві корпуси з анодованим покриттям, герметичні авіаційні роз'єми та швидка зарядка від мережі, генератора чи сонячних панелей.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="product-card p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-dark mono">TACTICAL SERIES</span>
+            <span class="mono small fw-bold text-warning">IP67</span>
+          </div>
+          <h4 class="fw-bold">FieldVolt Core-1500M</h4>
+          <p class="small text-muted">Флагманська тактична станція для мобільних командних пунктів, підрозділів зв'язку та польової медицини.</p>
+          <ul class="small text-muted ps-3 mb-4">
+            <li>Ємність: <strong>1536 Вт·год</strong> (LiFePO4)</li>
+            <li>Номінальна потужність: <strong>1800 Вт</strong> (пік 3000 Вт)</li>
+            <li>Автоматичний підігрів комірок до -30°C</li>
+            <li>Герметичні порти M12, XT60, Anderson</li>
+          </ul>
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between mono small">
+            <span>Вага: 14.8 кг</span>
+            <strong>0–80% за 55 хв</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="product-card p-4 d-flex flex-column" style="border-top: 4px solid var(--volt);">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-warning text-dark mono">EXPEDITION / TOURISM</span>
+            <span class="mono small fw-bold">IP65</span>
+          </div>
+          <h4 class="fw-bold">FieldVolt Trail-700X</h4>
+          <p class="small text-muted">Полегшена автономна станція для тривалих туристичних переходів, сафарі-експедицій в Африці, гірських таборів та медіагруп.</p>
+          <ul class="small text-muted ps-3 mb-4">
+            <li>Ємність: <strong>768 Вт·год</strong> (LiFePO4)</li>
+            <li>Вбудований MPPT-контролер <strong>400 Вт</strong> для сонця</li>
+            <li>2× USB-C PD 140W для ноутбуків та рацій</li>
+            <li>Ударостійкі демпферні кути корпусу</li>
+          </ul>
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between mono small">
+            <span>Вага: 7.4 кг</span>
+            <strong>Solar 12–60V</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="product-card p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-secondary mono">HEAVY BASE POWER</span>
+            <span class="mono small fw-bold text-warning">IP67</span>
+          </div>
+          <h4 class="fw-bold">FieldVolt Titan-3000</h4>
+          <p class="small text-muted">Модульний енергоблок високої ємності для базових таборів, віддалених інфраструктурних об'єктів та резервування зв'язку.</p>
+          <ul class="small text-muted ps-3 mb-4">
+            <li>Ємність: <strong>3072 Вт·год</strong> із можливістю каскадування</li>
+            <li>Робота в режимі UPS (перемикання &lt; 10 мс)</li>
+            <li>Захист від перенапруги при роботі від генератора</li>
+            <li>Інформативний OLED-дисплей стану BMS</li>
+          </ul>
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between mono small">
+            <span>Вага: 26.5 кг</span>
+            <strong>Вихід: 3000 Вт</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINEERING & ARCHITECTURE -->
+<section id="engineering" class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="mono small fw-bold text-uppercase" style="color:var(--volt-hover);">03 // Інженерна надійність</span>
+        <h2 class="fw-bold mt-1 mb-3">Власна розробка силової електроніки та корпусів</h2>
+        <p class="text-muted">Кожна зарядна станція проходить повний цикл випробувань у нашій лабораторії: від тестування на вібростенді та термокамері до перевірки електромагнітної сумісності.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <span class="spec-badge mono">MIL-STD-810H Shock</span>
+          <span class="spec-badge mono">IEC 60529 IP67</span>
+          <span class="spec-badge mono">EU EMC / RoHS</span>
+          <span class="spec-badge mono">Smart BMS Active Balance</span>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="bento-card">
+              <h6 class="fw-bold">Інтелектуальна BMS-система</h6>
+              <p class="small text-muted mb-0">Власна плата керування батареєю на базі мікроконтролерів STM32 із балансуванням комірок, захистом від короткого замикання та журналом подій.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="bento-card">
+              <h6 class="fw-bold">Гальванічна розв'язка портів</h6>
+              <p class="small text-muted mb-0">Захист вхідних кіл заряджання від нестабільної синусоїди та високовольтних імпульсів польових дизель-генераторів.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="bento-card">
+              <h6 class="fw-bold">Пасивно-активне охолодження</h6>
+              <p class="small text-muted mb-0">Відведення тепла від силових ключів інвертора безпосередньо на фрезерований алюмінієвий корпус без потрапляння пилу та вологи всередину.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="bento-card">
+              <h6 class="fw-bold">Модульна ремонтопридатність</h6>
+              <p class="small text-muted mb-0">Швидка заміна інверторного або батарейного блоку в польових умовах за 15 хвилин стандартним інструментом.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERSHIP TEAM (5 PEOPLE) -->
+<section id="leadership" class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="mb-5">
+      <span class="mono small fw-bold text-uppercase" style="color:var(--volt-hover);">04 // Керівництво компанії</span>
+      <h2 class="fw-bold mt-1 mb-2">Управлінська команда FieldVolt Dynamics</h2>
+      <p class="text-muted mb-0" style="max-width: 780px;">
+        Стратегію, розробку нових моделей та серійний випуск продукції очолюють <strong>5 керівників напрямів</strong>, які координують роботу понад <strong>50 штатних співробітників</strong> компанії в Україні, Угорщині та Намібії.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- 1. Founder & Product Owner -->
+      <div class="col-md-6 col-lg-4">
+        <div class="leader-card" style="border-top: 4px solid var(--volt);">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar-initials mono">КГ</div>
+            <div>
+              <div class="leader-role">Засновник та Product Owner</div>
+              <h5 class="fw-bold mb-0">Кирило Глубокий</h5>
+            </div>
+          </div>
+          <p class="small text-muted mb-0">Візія продуктової лінійки, формування вимог під запити військових та експедиційних підрозділів, стратегічні партнерства та міжнародна експансія.</p>
+        </div>
+      </div>
+
+      <!-- 2. Chief Engineer -->
+      <div class="col-md-6 col-lg-4">
+        <div class="leader-card" style="border-top: 4px solid var(--bg-dark);">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar-initials mono">РМ</div>
+            <div>
+              <div class="leader-role">Головний інженер (Chief Engineer)</div>
+              <h5 class="fw-bold mb-0">Роман Мартиненко</h5>
+            </div>
+          </div>
+          <p class="small text-muted mb-0">Технічне керівництво R&amp;D-відділом, архітектура силової електроніки, контроль якості PCB/BMS, сертифікація та випробування на надійність.</p>
+        </div>
+      </div>
+
+      <!-- 3. Head of Operations & Production -->
+      <div class="col-md-6 col-lg-4">
+        <div class="leader-card">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar-initials mono">НС</div>
+            <div>
+              <div class="leader-role">Операційна директорка (COO)</div>
+              <h5 class="fw-bold mb-0">Наталія Сидоренко</h5>
+            </div>
+          </div>
+          <p class="small text-muted mb-0">Управління виробничим цехом, планування серійних партій, координація роботи понад 50 фахівців, фінансове планування та виконання контрактів.</p>
+        </div>
+      </div>
+
+      <!-- 4. Head of Mechanical & Industrial Design -->
+      <div class="col-md-6 col-lg-6">
+        <div class="leader-card">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar-initials mono">ДТ</div>
+            <div>
+              <div class="leader-role">Керівник конструкторського бюро</div>
+              <h5 class="fw-bold mb-0">Дмитро Ткачук</h5>
+            </div>
+          </div>
+          <p class="small text-muted mb-0">Проєктування герметичних корпусів IP67, тепловий менеджмент батарейних модулів для морозу й пустельного клімату та підготовка документації до серійного випуску.</p>
+        </div>
+      </div>
+
+      <!-- 5. Foreign Director of Partnerships & Supply Chain -->
+      <div class="col-md-12 col-lg-6">
+        <div class="leader-card">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar-initials mono">MV</div>
+            <div>
+              <div class="leader-role">Директорка напряму партнерств та ланцюгів постачання</div>
+              <h5 class="fw-bold mb-0">Márta Varga (Угорщина)</h5>
+            </div>
+          </div>
+          <p class="small text-muted mb-0">Розвиток міжнародних партнерств, координація європейського хабу в Мішкольці та африканського хабу у Віндгуку (Намібія), прямі закупівлі LiFePO4-комірок і комплектуючих.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXHIBITION 2027 -->
+<section id="expo" class="py-5">
+  <div class="container">
+    <div class="bento-card dark p-4 p-md-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-warning text-dark mono mb-2">МІЖНАРОДНА ВИСТАВКА 2027</span>
+          <h3 class="fw-bold mb-2">FieldVolt Dynamics на embedded world 2027 (Нюрнберг)</h3>
+          <p class="text-light opacity-75 mb-2">
+            Запрошуємо відвідати наш стенд <strong>Hall 3, Stand 3-418</strong> з <strong>16 по 18 березня 2027 року</strong> у виставковому центрі Nuremberg, Німеччина. Представимо серійні зразки <em>Core-1500M</em> та <em>Trail-700X</em>.
+          </p>
+          <a href="https://www.embedded-world.de/" target="_blank" class="mono small text-warning text-decoration-underline">Офіційний сайт виставки: www.embedded-world.de →</a>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="#contacts" class="btn btn-volt px-4 py-3">Призначити зустріч на стенді</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER & CONTACTS -->
+<footer id="contacts" class="py-5 text-white" style="background-color: var(--bg-dark); border-top: 3px solid var(--volt);">
+  <div class="container">
+    <div class="row g-4 justify-content-between">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 fw-bold h5 mb-3">
+          <span class="brand-mark mono">FV</span>
+          <span>FIELDVOLT DYNAMICS</span>
+        </div>
+        <p class="small text-light opacity-75 mb-2">
+          Розробка та виробництво захищених польових зарядних станцій. Команда понад 50 фахівців.
+        </p>
+        <div class="mono small text-light opacity-75">
+          <div>🇺🇦 R&amp;D та виробництво: Київ, вул. Інженерна, 14</div>
+          <div>🇭🇺 Європейський хаб: Miskolc, Széchenyi István út 42, Hungary</div>
+          <div>🇳🇦 Африканський хаб: Windhoek, Independence Ave 118, Namibia</div>
+        </div>
+      </div>
+      <div class="col-md-6 text-md-end mono small">
+        <div class="mb-1 text-warning fw-bold">Прямі контакти керівництва та регіональних хабів:</div>
+        <div>Кирило Глубокий (Founder &amp; Product Owner): <strong>k.hlubokyi@fieldvolt.io</strong></div>
+        <div>Márta Varga (Partnerships &amp; Supply Chain): <strong>m.varga@fieldvolt.io</strong></div>
+        <div class="mt-2">Загальні запити та продажі: <strong>sales@fieldvolt.io</strong></div>
+        <div>Телефон (UA): <strong>+380 (44) 390-48-12</strong> · (EU/HU): <strong>+36 46 501-840</strong></div>
+        <div>GitHub: <strong>https://github.com/Plumbul/FIELDVOLTDYNAMICS</strong></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

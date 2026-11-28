@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldVolt Dynamics — Інтерактивна презентація компанії (10 слайдів)</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F8FAFC; --white: #FFFFFF; --stone: #F1F5F9; --ink: #0F172A; --ink-soft: #475569;
+      --line: #CBD5E1; --dark: #0B1120; --dark-surface: #131C31;
+      --volt: #F59E0B; --volt-dark: #D97706; --volt-tint: #FEF3C7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #E2E8F0; color: var(--ink);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .deck-controls {
+      width: 100%; max-width: 1160px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-size: 0.84rem; color: var(--ink-soft);
+    }
+    .btn {
+      background: var(--white); border: 1.5px solid var(--dark); color: var(--dark);
+      padding: 7px 15px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.83rem;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--stone); }
+    .btn-volt { background: var(--volt); color: var(--dark); border-color: var(--volt); }
+    .btn-volt:hover { background: var(--volt-dark); color: var(--dark); }
+
+    .stage {
+      width: 100%; max-width: 1160px; aspect-ratio: 16 / 9;
+      background: var(--paper); border: 2px solid var(--dark); border-radius: 8px;
+      position: relative; overflow: hidden; box-shadow: 0 22px 54px rgba(11, 17, 32, 0.22);
+    }
+    .stage::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, var(--dark) 0%, var(--dark) 74%, var(--volt) 74%, var(--volt) 100%);
+      z-index: 5;
+    }
+    .slide {
+      display: none; width: 100%; height: 100%; padding: 36px 48px 38px;
+      flex-direction: column; justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .slide.cover { background: radial-gradient(circle at 85% 20%, #1E293B 0%, var(--dark) 68%); color: #F8FAFC; }
+    .slide.cover .slide-top { border-bottom-color: rgba(255,255,255,0.2); }
+    .slide.cover .slide-foot { border-top-color: rgba(255,255,255,0.2); color: #94A3B8; }
+    .slide.cover .card { background: var(--dark-surface); border-color: rgba(255,255,255,0.16); color: #F8FAFC; }
+    .slide.cover .card p { color: #CBD5E1; }
+    .slide.cover h1 { color: #FFFFFF; }
+    .slide.cover h1 span { color: var(--volt); }
+    .slide.cover .lead { color: #CBD5E1; }
+
+    .slide-top {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1.5px solid var(--dark); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .slide-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.9rem; letter-spacing: 0.06em; }
+    .brand-mark {
+      width: 26px; height: 26px; background: linear-gradient(135deg, var(--volt), #EA580C);
+      border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--dark); font-size: 0.78rem;
+    }
+    .slide-kicker { color: var(--volt-dark); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slide h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.025em; font-weight: 800; }
+    .slide h2 { font-size: 1.72rem; line-height: 1.16; letter-spacing: -0.02em; font-weight: 800; }
+    .slide h2 span { color: var(--dark); text-decoration: underline; text-decoration-color: var(--volt); text-underline-offset: 5px; text-decoration-thickness: 3px; }
+    .lead { color: var(--ink-soft); font-size: 0.96rem; max-width: 860px; line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .card {
+      background: var(--white); border: 1px solid var(--line); border-top: 3.5px solid var(--dark);
+      border-radius: 6px; padding: 15px 17px;
+    }
+    .card.volt { border-top-color: var(--volt); }
+    .card h3 { font-size: 0.98rem; margin-bottom: 6px; font-weight: 700; }
+    .card p, .card li { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.44; }
+    .card ul { list-style: none; display: grid; gap: 5px; }
+    .card li::before { content: "▪ "; color: var(--volt-dark); font-weight: 800; }
+
+    .ask-box {
+      background: var(--volt-tint); border-left: 4px solid var(--volt-dark);
+      padding: 10px 15px; border-radius: 4px; font-size: 0.83rem; color: var(--ink); line-height: 1.42;
+    }
+    .ask-box strong { color: #92400E; }
+
+    .slide-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.73rem; color: var(--ink-soft); border-top: 1px solid var(--line);
+      padding-top: 9px; margin-top: 8px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;
+      background: var(--volt); color: var(--dark); letter-spacing: 0.06em;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: var(--white); }
+    th, td { padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--dark); color: #F8FAFC; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-transform: uppercase; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+
+  </style>
+</head>
+<body>
+
+<div class="deck-controls">
+  <div class="mono">FieldVolt Dynamics · Інтерактивна презентація (клавіші ← / → або Пробіл)</div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <button class="btn" onclick="prevSlide()">← Назад</button>
+    <span class="mono" id="counter" style="min-width:68px; text-align:center; font-weight:700;">1 / 10</span>
+    <button class="btn btn-volt" onclick="nextSlide()">Далі →</button>
+  </div>
+</div>
+
+<div class="stage">
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div class="slide-top">
+      <div class="slide-brand">
+        <span class="brand-mark mono">FV</span>
+        FIELDVOLT <span style="color:var(--volt);">DYNAMICS</span>
+      </div>
+      <span class="badge mono">EMBEDDED WORLD 2027 · DISCOVERY DECK</span>
+    </div>
+    <div class="slide-body">
+      <div class="mono" style="color:var(--volt); font-size:0.78rem; letter-spacing:0.12em;">DEFENSE, RESCUE &amp; EXPEDITION AUTONOMOUS POWER SYSTEMS · 50+ СПЕЦІАЛІСТІВ</div>
+      <h1>Енергетична автономність там, де <span>немає мережі</span></h1>
+      <p class="lead">Інженерно-виробнича компанія повного циклу: проєктуємо та серійно випускаємо ударостійкі зарядні станції класу IP67 на базі LiFePO4, власної Smart BMS та силових інверторів для військових підрозділів, рятувальників, гірських і пустельних експедицій.</p>
+      <div class="grid-3" style="margin-top:6px;">
+        <div class="card"><div class="mono" style="color:var(--volt); font-size:0.72rem;">ЗАСНОВНИК ТА PRODUCT OWNER</div><h3 style="color:#fff;">Кирило Глубокий</h3><p>Візія продукту, вимоги польових підрозділів, стратегія експансії</p></div>
+        <div class="card"><div class="mono" style="color:var(--volt); font-size:0.72rem;">ГЕОГРАФІЯ ХАБІВ (3 КРАЇНИ)</div><h3 style="color:#fff;">Київ · Мішкольц · Віндгук</h3><p>R&amp;D Україна · EU Hub Угорщина · Africa Hub Намібія</p></div>
+        <div class="card"><div class="mono" style="color:var(--volt); font-size:0.72rem;">МАСШТАБ ВИРОБНИЦТВА</div><h3 style="color:#fff;">50+ штатних фахівців</h3><p>R&amp;D → PoC → MVP → Випробування → Серія</p></div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>https://github.com/Plumbul/FIELDVOLTDYNAMICS</span><span>k.hlubokyi@fieldvolt.io · Слайд 01 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 2: FIELD CHALLENGES & AGENDA -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">02 // ПРОБЛЕМАТИКА ПОЛЬОВОГО ЖИВЛЕННЯ</span>
+    </div>
+    <div class="slide-body">
+      <h2>Чому побутові зарядні станції <span>виходять з ладу</span> в полі</h2>
+      <p class="lead">Побутові станції (EcoFlow, Bluetti тощо) створені для квартир і кемпінгу в пластикових корпусах із відкритими вентиляторами. У реальних тактичних та експедиційних умовах вони відмовляють із чотирьох причин:</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Критичні відмови комерційних аналогів</h3>
+          <ul>
+            <li><strong>Зупинка заряджання на морозі:</strong> нижче 0°C стандартні Li-ion та LiFePO4 комірки не приймають струм без активного підігріву.</li>
+            <li><strong>Пробій від дизель-генераторів:</strong> польові генератори видають нестабільну синусоїду та високовольтні сплески, що спалюють вхідні випрямлячі.</li>
+            <li><strong>Пил, волога та вібрація:</strong> активні кулери засмоктують пісок пустелі Наміб чи багнюку, а пластик тріскає при падінні в кузові пікапа.</li>
+          </ul>
+        </div>
+        <div class="card volt">
+          <h3>Інженерна відповідь FieldVolt Dynamics</h3>
+          <ul>
+            <li><strong>Діапазон -30°C..+65°C:</strong> інтегровані нагрівальні пластини з керуванням від Smart BMS + пасивно-активне охолодження без потрапляння пилу.</li>
+            <li><strong>Гальванічна розв'язка входу:</strong> багаторівневий TVS-захист і коректор коефіцієнта потужності (PFC), адаптований під «брудну» генераторну мережу.</li>
+            <li><strong>Фрезерований корпус IP67:</strong> анодований алюміній + герметичні авіаційні конектори M12, XT60 та Anderson.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ask-box"><strong>Фокус діалогу:</strong> Які джерела заряджання (генератори, сонячні панелі, бортова мережа транспорту 24V) та кліматичні умови є критичними для ваших команд?</div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Київ / Мішкольц / Віндгук</span><span>Слайд 02 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 3: PRODUCT LINEUP -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">03 // ЛІНІЙКА ПРОДУКЦІЇ FIELDVOLT</span>
+    </div>
+    <div class="slide-body">
+      <h2>Три базові платформи під <span>різні тактичні та польові задачі</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.72rem; font-weight:700; margin-bottom:4px;">TACTICAL SERIES · IP67</div>
+          <h3>FieldVolt Core-1500M</h3>
+          <ul>
+            <li><strong>Ємність та хімія:</strong> 1536 Вт·год, LiFePO4 (3500+ циклів до 80% SOH).</li>
+            <li><strong>Потужність:</strong> 1800 Вт номінал (3000 Вт пік), чиста синусоїда 230V / 50Hz.</li>
+            <li><strong>Швидка зарядка:</strong> 0–80% за 55 хв від мережі або генератора.</li>
+            <li><strong>Інтерфейси:</strong> 2× AC IP67, 2× USB-C PD 140W, M12, XT60, Anderson 12/24V. Вага 14.8 кг.</li>
+          </ul>
+        </div>
+        <div class="card volt">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.72rem; font-weight:700; margin-bottom:4px;">EXPEDITION / SAFARI · IP65</div>
+          <h3>FieldVolt Trail-700X</h3>
+          <ul>
+            <li><strong>Призначення:</strong> автономні піші переходи, сафарі та геологічні експедиції (Намібія), медіагрупи.</li>
+            <li><strong>Ємність:</strong> 768 Вт·год LiFePO4 при вазі лише <strong>7.4 кг</strong>.</li>
+            <li><strong>Сонячний MPPT 400 Вт:</strong> широкий діапазон 12–60V для заряджання від розкладних панелей за 2.2 год.</li>
+            <li><strong>Захист:</strong> посилені демпферні бампери та тиха безвентиляторна робота до 400 Вт.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.72rem; font-weight:700; margin-bottom:4px;">HEAVY BASE POWER · IP67</div>
+          <h3>FieldVolt Titan-3000</h3>
+          <ul>
+            <li><strong>Призначення:</strong> мобільні штаби, польові шпиталі, ретранслятори зв'язку та базові табори.</li>
+            <li><strong>Ємність:</strong> 3072 Вт·год із можливістю каскадного об'єднання до 9.2 кВт·год.</li>
+            <li><strong>Функція UPS &lt; 10 мс:</strong> миттєве перемикання без перезавантаження терміналів супутникового зв'язку.</li>
+            <li><strong>Вихід:</strong> 3000 Вт постійної потужності, вага 26.5 кг.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ask-box"><strong>Модульна ремонтопридатність:</strong> Усі три моделі побудовані на уніфікованих батарейних та інверторних модулях — заміна вузла в польових умовах займає до 15 хвилин.</div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Специфікації серійних моделей 2026–2027</span><span>Слайд 03 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 4: COMPETITIVE ADVANTAGE COMPARISON TABLE -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">04 // ПОРІВНЯННЯ З АНАЛОГАМИ НА РИНКУ</span>
+    </div>
+    <div class="slide-body">
+      <h2>Чим <span>FieldVolt Core-1500M</span> перевершує конкурентів</h2>
+      <p class="lead">Порівняння ключових експлуатаційних параметрів у класі 1.5 кВт·год між серійною станцією FieldVolt, масовими побутовими станціями та західними оборонними рішеннями:</p>
+      <div style="border:1.5px solid var(--dark); border-radius:6px; overflow:hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th>Параметр порівняння</th>
+              <th style="color:var(--volt);">FieldVolt Core-1500M</th>
+              <th>Побутові станції (EcoFlow / Bluetti)</th>
+              <th>Західні MIL-системи (US / EU)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ступінь захисту корпусу</strong></td><td><strong>IEC 60529 IP67</strong> (анодований алюміній)</td><td>IP20 / IP54 (пластик, відкриті кулери)</td><td>IP65 / IP67 (алюміній / композит)</td></tr>
+            <tr><td><strong>Робоча температура заряду</strong></td><td><strong>-30°C .. +65°C</strong> (активний підігрів)</td><td>0°C .. +45°C (блокування заряду на морозі)</td><td>-32°C .. +60°C</td></tr>
+            <tr><td><strong>Стійкість до генераторів</strong></td><td><strong>Вбудований PFC + TVS-захист ±20%</strong></td><td>Часті відмови інвертора від сплесків</td><td>Висока (ізольований вхід)</td></tr>
+            <tr><td><strong>Силові конектори</strong></td><td><strong>Герметичні M12, XT60, Anderson</strong></td><td>Побутові розетки без фіксації</td><td>MIL-DTL-38999 / NATO</td></tr>
+            <tr><td><strong>Ремонт у польових умовах</strong></td><td><strong>Модульна заміна за 15 хв</strong></td><td>Тільки сервісний центр, склеєний корпус</td><td>Модульна заміна</td></tr>
+            <tr><td><strong>Орієнтовна B2B-вартість</strong></td><td><strong>€1 450 – €1 650</strong> (залежно від партії)</td><td>€1 100 – €1 350</td><td>€4 800 – €7 500</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ask-box"><strong>Ринкове позиціонування:</strong> FieldVolt закриває розрив між крихкими масовими станціями та наддорогими військовими комплексами — витривалість класу IP67/MIL-STD за ціною в 3 рази нижчою за західні аналоги.</div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Конкурентний бенчмаркінг</span><span>Слайд 04 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 5: ENGINEERING & ARCHITECTURE -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">05 // ІНЖЕНЕРНА АРХІТЕКТУРА (5 РІВНІВ)</span>
+    </div>
+    <div class="slide-body">
+      <h2>Власна силова електроніка, <span>Smart BMS та термоконтур</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Ключові вузли власної розробки</h3>
+          <ul>
+            <li><strong>Smart BMS на базі STM32:</strong> активне балансування 16S LiFePO4-комірок, контроль температури в 8 точках, захист від КЗ за &lt; 50 мкс та чорна скринька подій.</li>
+            <li><strong>Двонаправлений інвертор:</strong> високий ККД (до 94%), чиста синусоїда THD &lt; 2% для чутливої медичної та радіолокаційної апаратури.</li>
+            <li><strong>Гальванічно розв'язаний зарядний тракт:</strong> стабільна робота при коливаннях частоти генератора 45–65 Гц.</li>
+            <li><strong>Телеметрія та діагностика:</strong> контрастний OLED-дисплей + сервісний інтерфейс CAN/RS-485 для швидкої перевірки стану батареї.</li>
+          </ul>
+        </div>
+        <div class="card volt" style="display:flex; flex-direction:column; justify-content:center;">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.74rem; font-weight:700; margin-bottom:8px;">АРХІТЕКТУРНИЙ СТЕК СИСТЕМИ</div>
+          <div style="display:grid; gap:7px;" class="mono">
+            <div style="padding:8px 12px; background:var(--paper); border-left:4px solid var(--dark); font-size:0.78rem;">L4 · OLED UI &amp; Telemetry: SoC/SOH, прогнозований час роботи, логи</div>
+            <div style="padding:8px 12px; background:var(--paper); border-left:4px solid var(--volt); font-size:0.78rem;">L3 · Smart BMS Firmware (STM32): Active Balance, Heater PID, OVP/UVP</div>
+            <div style="padding:8px 12px; background:var(--paper); border-left:4px solid var(--dark); font-size:0.78rem;">L2 · Power Conversion: 1800–3000W Pure Sine Inverter + 400W MPPT</div>
+            <div style="padding:8px 12px; background:var(--paper); border-left:4px solid var(--volt); font-size:0.78rem;">L1 · Energy Core: Grade-A LiFePO4 Prismatic Cells + Heating Pads</div>
+            <div style="padding:8px 12px; background:var(--paper); border-left:4px solid var(--dark); font-size:0.78rem;">L0 · Mechanics: CNC Anodized Aluminum IP67 + M12/XT60/Anderson</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Головний інженер: Роман Мартиненко</span><span>Слайд 05 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 6: LEADERSHIP & 50+ TEAM -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">06 // УПРАВЛІНСЬКА КОМАНДА ТА ШТАТ (50+ ОСІБ)</span>
+    </div>
+    <div class="slide-body">
+      <h2>5 керівників напрямів координують <span>понад 50 фахівців</span></h2>
+      <p class="lead">У штаті компанії працюють інженери-схемотехніки, програмісти вбудованих систем (STM32), конструктори, випробувачі лабораторії якості, монтажники батарейних блоків та фахівці з логістики:</p>
+      <div class="grid-3">
+        <div class="card volt">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.7rem; font-weight:700;">FOUNDER &amp; PRODUCT OWNER</div>
+          <h3>Кирило Глубокий</h3>
+          <p>Продуктова стратегія, формування технічних вимог під запити фронту та експедицій, ключові переговори та масштабування компанії.</p>
+        </div>
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.7rem; font-weight:700;">CHIEF ENGINEER</div>
+          <h3>Роман Мартиненко</h3>
+          <p>Керівництво R&amp;D-департаментом (14 інженерів), архітектура силової електроніки, прошивка BMS, стендові випробування та сертифікація.</p>
+        </div>
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.7rem; font-weight:700;">CHIEF OPERATING OFFICER (COO)</div>
+          <h3>Наталія Сидоренко</h3>
+          <p>Управління виробничим цехом (24 монтажники та техніки), планування серійних партій, контроль собівартості та виконання контрактів.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.7rem; font-weight:700;">HEAD OF MECHANICAL &amp; INDUSTRIAL DESIGN</div>
+          <h3>Дмитро Ткачук</h3>
+          <p>Проєктування герметичних корпусів IP67, тепловий менеджмент для морозу й пустелі, конструкторська документація для ЧПУ-виробництва.</p>
+        </div>
+        <div class="card volt">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.7rem; font-weight:700;">DIRECTOR OF PARTNERSHIPS &amp; SUPPLY CHAIN</div>
+          <h3>Márta Varga (Угорщина)</h3>
+          <p>Міжнародні B2B-партнерства, управління європейським хабом у Мішкольці (Угорщина) та африканським хабом у Віндгуку (Намібія), прямі контракти на LiFePO4-комірки.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Організаційна структура</span><span>Слайд 06 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 7: 3 GLOBAL HUBS -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">07 // ГЛОБАЛЬНА ІНФРАСТРУКТУРА (3 ХАБИ)</span>
+    </div>
+    <div class="slide-body">
+      <h2>Три операційні хаби: <span>Україна · ЄС · Південна Африка</span></h2>
+      <p class="lead">Розподілена інфраструктура гарантує безперебійне постачання компонентів, швидку сертифікацію в Євросоюзі та прямий вихід на ринки автономної енергетики Африки:</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.74rem; font-weight:700; margin-bottom:4px;">🇺🇦 ГОЛОВНИЙ ЦЕНТР R&amp;D ТА ЗБИРАННЯ</div>
+          <h3>Київ, Україна</h3>
+          <ul>
+            <li><strong>Адреса:</strong> вул. Інженерна, 14</li>
+            <li><strong>Функції:</strong> розробка PCB/BMS, програмування STM32, кліматичні та вібровипробування, серійне збирання.</li>
+            <li><strong>Потужність:</strong> до 450 зарядних станцій на місяць із можливістю масштабування до 800 од.</li>
+          </ul>
+        </div>
+        <div class="card volt">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.74rem; font-weight:700; margin-bottom:4px;">🇭🇺 ЄВРОПЕЙСЬКИЙ ХАБ (EU HUB)</div>
+          <h3>Мішкольц, Угорщина</h3>
+          <ul>
+            <li><strong>Адреса:</strong> Széchenyi István út 42, Miskolc</li>
+            <li><strong>Функції:</strong> митно-логістичний термінал для імпорту LiFePO4-комірок, фінальне тестування для клієнтів ЄС, сертифікація CE / EMC / RoHS.</li>
+            <li><strong>Перевага:</strong> безперебійна логістика в межах Євросоюзу та швидка доставка на виставки.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="mono" style="color:var(--volt-dark); font-size:0.74rem; font-weight:700; margin-bottom:4px;">🇳🇦 АФРИКАНСЬКИЙ ХАБ (AFRICA HUB)</div>
+          <h3>Віндгук, Намібія</h3>
+          <ul>
+            <li><strong>Адреса:</strong> Independence Ave 118, Windhoek</li>
+            <li><strong>Функції:</strong> регіональний склад, сервісний центр та демонстраційна база для сонячно-батарейних систем.</li>
+            <li><strong>Клієнти:</strong> сафарі-оператори, геологорозвідувальні експедиції, гірничодобувні та телеком-об'єкти.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Міжнародна мережа постачання</span><span>Слайд 07 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 8: BUDGET & UNIT ECONOMICS -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">08 // БЮДЖЕТ КОМПАНІЇ ТА ФІНАНСОВА МОДЕЛЬ</span>
+    </div>
+    <div class="slide-body">
+      <h2>Операційний бюджет та <span>економіка виробництва</span></h2>
+      <p class="lead">Прозора структура річного операційного бюджету компанії (€1.68 млн на рік при штаті 50+ фахівців) та інвестицій у розвиток лінійки на 2026–2027 роки:</p>
+      <div class="grid-2">
+        <div style="border:1.5px solid var(--dark); border-radius:6px; overflow:hidden;">
+          <table>
+            <thead><tr><th>Стаття бюджету (річний план)</th><th>Частка</th><th>Сума (€ / рік)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Заробітна плата команди (50+ інженерів та техніків)</strong></td><td>54%</td><td><strong>€910 000</strong></td></tr>
+              <tr><td><strong>Закупівля LiFePO4, PCB та ЧПУ-корпусів</strong></td><td>24%</td><td><strong>€405 000</strong></td></tr>
+              <tr><td><strong>Утримання 3 хабів (Київ, Мішкольц, Віндгук)</strong></td><td>10%</td><td><strong>€165 000</strong></td></tr>
+              <tr><td><strong>R&amp;D лабораторія, сертифікація CE / MIL-STD</strong></td><td>7%</td><td><strong>€115 000</strong></td></tr>
+              <tr><td><strong>Міжнародний маркетинг та embedded world 2027</strong></td><td>5%</td><td><strong>€85 000</strong></td></tr>
+              <tr style="background:var(--volt-tint);"><td><strong>РАЗОМ РІЧНИЙ БЮДЖЕТ</strong></td><td><strong>100%</strong></td><td><strong>€1 680 000</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card volt" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <h3>Юніт-економіка та фінансова стійкість</h3>
+            <ul>
+              <li><strong>Середня валова маржа (Gross Margin):</strong> 34% на серійних моделях <em>Core-1500M</em> та <em>Trail-700X</em>, до 42% на кастомних OEM-конфігураціях.</li>
+              <li><strong>Точка беззбитковості:</strong> 145 зарядних станцій на місяць (наразі завантаження становить 260+ од./міс).</li>
+              <li><strong>Інвестиційний раунд Seed+ (€450k):</strong> залучається на розширення лінії автоматизованого зварювання комірок у Києві та формування складського запасу в Мішкольці й Віндгуку.</li>
+            </ul>
+          </div>
+          <div class="ask-box" style="margin-top:8px;"><strong>Комерційна гнучкість:</strong> Працюємо за прямими B2B-контрактами (EXW Київ / DDP Мішкольц / DDP Віндгук) з гарантією 36 місяців.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Фінансовий огляд 2026–2027</span><span>Слайд 08 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 9: DELIVERY ROADMAP & JIRA GOVERNANCE -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">09 // ЕТАПИ ВИКОНАННЯ ПРОЄКТІВ ТА КОНТРОЛЬ У JIRA</span>
+    </div>
+    <div class="slide-body">
+      <h2>Від технічного завдання до <span>серійної партії за 12 тижнів</span></h2>
+      <div class="card" style="background:var(--dark); color:#fff; border:none;">
+        <div class="mono" style="font-size:0.84rem; text-align:center; padding:6px;">
+          <span style="color:var(--volt);">[1. Специфікація · 1 тиж.]</span> →
+          <span>[2. R&amp;D / PCB &amp; CAD · 3 тиж.]</span> →
+          <span style="color:var(--volt);">[3. Прототип та тести IP67 · 4 тиж.]</span> →
+          <span style="color:#4ADE80;">[4. Серійна партія · 4 тиж.]</span>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Архітектурна декомпозиція</h3>
+          <p>Кожна вимога замовника (ємність, роз'єми, клімат, BMS-протоколи) розбивається на епіки та задачі в Jira з чіткими критеріями приймання (Acceptance Criteria).</p>
+        </div>
+        <div class="card volt">
+          <h3>2. Спринти та контроль якості</h3>
+          <p>Двотижневі спринти (завантаження ≤ 80% ємності команди). Жодна плата чи прошивка не потрапляє в серію без проходження етапу <em>Tech Review / Lab Test</em>.</p>
+        </div>
+        <div class="card">
+          <h3>3. Повна передача документації</h3>
+          <p>Для OEM-замовників передаємо 3D-моделі STEP, принципові схеми, BoM-специфікації, протоколи кліматичних випробувань та інструкції з обслуговування.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Управління розробкою та виробництвом</span><span>Слайд 09 / 10</span></div>
+  </section>
+
+  <!-- SLIDE 10: CONTACTS & GITHUB -->
+  <section class="slide">
+    <div class="slide-top">
+      <div class="slide-brand"><span class="brand-mark mono">FV</span> FIELDVOLT DYNAMICS</div>
+      <span class="slide-kicker mono">10 // КОНТАКТИ, ХАБИ ТА EMBEDDED WORLD 2027</span>
+    </div>
+    <div class="slide-body">
+      <h2>Готові до запуску <span>пілотної партії або OEM-проєкту</span></h2>
+      <div class="grid-2" style="align-items:center;">
+        <div class="card">
+          <h3>Прямі контакти та локації</h3>
+          <ul>
+            <li><strong>Кирило Глубокий</strong> (Founder &amp; Product Owner): <strong>k.hlubokyi@fieldvolt.io</strong></li>
+            <li><strong>Márta Varga</strong> (Partnerships &amp; Supply Chain): <strong>m.varga@fieldvolt.io</strong></li>
+            <li><strong>Продажі та запити:</strong> sales@fieldvolt.io · UA: +380 (44) 390-48-12 · EU: +36 46 501-840</li>
+            <li><strong>Хаби:</strong> Київ (UA) · Мішкольц, Угорщина (HU) · Віндгук, Намібія (NA)</li>
+            <li><strong>Виставка embedded world 2027:</strong> 16–18 березня 2027, Нюрнберг, <strong>Hall 3, Stand 3-418</strong></li>
+          </ul>
+          <div style="margin-top:12px; font-size:0.84rem; padding-top:10px; border-top:1px solid var(--line);" class="mono">
+            <div style="color:var(--volt-dark); font-weight:700;">Репозиторій та документація проєкту:</div>
+            <div style="color:var(--dark); font-weight:700; margin-top:3px;">https://github.com/Plumbul/FIELDVOLTDYNAMICS</div>
+          </div>
+        </div>
+        <div class="card volt" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="mono" style="color:var(--volt-dark); font-size:0.75rem; font-weight:700; margin-bottom:6px;">ПОКРОКОВИЙ СТАРТ СПІВПРАЦІ</div>
+            <h3>Від запиту до постачання партії</h3>
+            <ul>
+              <li><strong>Крок 1:</strong> Узгодження технічних вимог (ємність, клімат, конектори) та підписання NDA.</li>
+              <li><strong>Крок 2:</strong> Відвантаження тестового зразка зі складу в Києві, Мішкольці або Віндгуку.</li>
+              <li><strong>Крок 3:</strong> Підписання контракту та запуск серійної або OEM-партії.</li>
+            </ul>
+          </div>
+          <div class="ask-box" style="margin-top:10px;">
+            <strong>Матеріали та специфікації:</strong><br>
+            <span class="mono" style="font-size:0.78rem;">https://github.com/Plumbul/FIELDVOLTDYNAMICS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot mono"><span>FieldVolt Dynamics · Київ / Мішкольц / Віндгук</span><span>Слайд 10 / 10</span></div>
+  </section>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  function show(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+  }
+  function nextSlide() { show(idx + 1); }
+  function prevSlide() { show(idx - 1); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+</script>
+</body>
+</html>

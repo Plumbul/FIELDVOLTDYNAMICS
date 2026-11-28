@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FieldVolt Dynamics — Лаконічний постер та візитки</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg-dark: #0B1120; --surface-light: #F8FAFC; --volt: #F59E0B; --ink: #0F172A; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #E2E8F0; color: var(--ink); padding: 24px; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .poster { max-width: 780px; margin: 0 auto 32px; background: var(--surface-light); border: 3px solid var(--bg-dark); border-radius: 10px; overflow: hidden; }
+    .poster-head { background: var(--bg-dark); color: #fff; padding: 22px 28px; border-bottom: 5px solid var(--volt); }
+    .bcard { width: 410px; height: 235px; background: #FFFFFF; border: 2px solid var(--bg-dark); border-top: 6px solid var(--volt); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .bcard.back { background: var(--bg-dark); color: #F8FAFC; align-items: center; justify-content: center; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="poster">
+    <div class="poster-head d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="fw-bold mb-0">FIELDVOLT <span style="color:var(--volt);">DYNAMICS</span></h2>
+        <div class="mono small text-light opacity-75">RUGGED POWER STATIONS · IP67 · 50+ STAFF</div>
+      </div>
+      <div class="mono small text-end border border-warning px-2 py-1 rounded">
+        <strong class="text-warning">embedded world 2027</strong><br>16–18.03.2027 · Hall 3, 3-418
+      </div>
+    </div>
+    <div class="p-4">
+      <h1 class="fw-bold mb-2">АВТОНОМНЕ ЖИВЛЕННЯ ТАМ, ДЕ НЕМАЄ МЕРЕЖІ.</h1>
+      <p class="text-muted mb-3">Серійні зарядні станції <strong>Core-1500M</strong>, <strong>Trail-700X</strong> та <strong>Titan-3000</strong> для військових, рятувальників та експедицій.</p>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="bg-white border rounded p-3 h-100"><h6 class="fw-bold">IP67 · -30°C..+65°C</h6><p class="small text-muted mb-0">Анодований алюміній, підігрів комірок LiFePO4, герметичні порти M12/XT60.</p></div></div>
+        <div class="col-md-4"><div class="bg-white border rounded p-3 h-100"><h6 class="fw-bold">Smart BMS &amp; PFC</h6><p class="small text-muted mb-0">Чиста синусоїда 1800–3000 Вт, захист від імпульсів дизель-генераторів, MPPT 400 Вт.</p></div></div>
+        <div class="col-md-4"><div class="bg-white border rounded p-3 h-100"><h6 class="fw-bold">3 міжнародні хаби</h6><p class="small text-muted mb-0">Київ (UA) · Мішкольц, Угорщина (EU) · Віндгук, Намібія (Africa).</p></div></div>
+      </div>
+      <div class="p-3 text-white rounded mono small" style="background:var(--bg-dark);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <strong>Кирило Глубокий</strong> (Founder) · <strong>Márta Varga</strong> (Partnerships &amp; Supply)<br>
+            k.hlubokyi@fieldvolt.io · m.varga@fieldvolt.io · +380 (44) 390-48-12
+          </div>
+          <div class="text-warning fw-bold">
+            https://github.com/Plumbul/FIELDVOLTDYNAMICS
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-center gap-4">
+    <div class="bcard">
+      <div>
+        <div class="mono small fw-bold" style="color:#D97706;">FIELDVOLT DYNAMICS</div>
+        <h4 class="fw-bold mb-0 mt-1">Кирило Глубокий</h4>
+        <div class="small text-muted">Засновник та Product Owner</div>
+      </div>
+      <div class="mono small border-top pt-2">
+        <div>Email: k.hlubokyi@fieldvolt.io</div>
+        <div>Tel: +380 (44) 390-48-12 · +36 46 501-840</div>
+        <div>Hubs: Київ · Miskolc (HU) · Windhoek (NA)</div>
+        <div>GitHub: github.com/Plumbul/FIELDVOLTDYNAMICS</div>
+      </div>
+    </div>
+    <div class="bcard back">
+      <div class="mono text-warning small">FIELDVOLT DYNAMICS</div>
+      <h5 class="fw-bold my-2">Автономні польові зарядні станції IP67</h5>
+      <div class="bg-warning text-dark px-3 py-2 rounded mono small fw-bold">github.com/Plumbul/FIELDVOLTDYNAMICS</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
